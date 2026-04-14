@@ -1,0 +1,64 @@
+{
+  "checks": [
+    {
+      "name": "unit_tests",
+      "passed": false,
+      "details": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.0.3, pluggy-1.6.0 -- /home/rayi/repos/vibeCoding/.venv/bin/python3\ncachedir: .pytest_cache\nrootdir: /home/rayi/repos/vibeCoding\nconfigfile: pyproject.toml\nplugins: anyio-4.13.0, langsmith-0.7.30, asyncio-1.3.0\nasyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollecting ... collected 183 items\n\ntests/integ",
+      "skipped": false
+    },
+    {
+      "name": "lint",
+      "passed": false,
+      "details": "E501 Line too long (102 > 100)\n   --> src/adapters/coding/claude_code.py:144:101\n    |\n142 |                 self._sandbox_id, tool_input[\"command\"]\n143 |             )\n144 |             return f\"exit_code={result.exit_code}\\nstdout:\\n{result.stdout}\\nstderr:\\n{result.stderr}\"\n    |                                                                                                     ^^\n145 |\n146 |         elif tool_name == \"read_file\":\n    |\n\nF401 [*] `src.utils.cost.calculate_cost` imported but u",
+      "skipped": false
+    },
+    {
+      "name": "trd_alignment",
+      "passed": false,
+      "details": "[{\"area\": \"file_structure\", \"expected\": \"Flat /js/ directory with game-engine.js, street-view-renderer.js, input-manager.js, route-manager.js, hud.js, mini-map.js, settings-manager.js, network-monitor.js, constants.js, main.js\", \"actual\": \"Only main.js (stub) and constants.js appear to be created; core component modules missing due to task-005 circuit breaker\", \"severity\": \"major\"}, {\"area\": \"components\", \"expected\": \"9 component classes (GameEngine, StreetViewRenderer, InputManager, RouteManager, HUD, UIScreens, MiniMap, SettingsManager, NetworkMonitor)\", \"actual\": \"None of the component classes implemented \\u2014 execution halted after task-004 (CSS)\", \"severity\": \"major\"}, {\"area\": \"assets\", \"expected\": \"/assets/icons/ populated with SVG control hint icons (arrow-up, arrow-down, arrow-left, arrow-right, brake, accelerate)\", \"actual\": \"/assets/icons/ exists but only contains .gitkeep; no SVG icons\", \"severity\": \"major\"}, {\"area\": \"conventions/naming\", \"expected\": \"kebab-case file naming (confirmed via task-001 directory layout)\", \"actual\": \"Consistent with TRD where files exist\", \"severity\": \"minor\"}, {\"area\": \"constants\", \"expected\": \"Physics, interpolation, rate limit, and example route constants in constants.js\", \"actual\": \"Present and aligned with TRD\", \"severity\": \"minor\"}]",
+      "skipped": false
+    },
+    {
+      "name": "feature_coverage",
+      "passed": false,
+      "details": "[\"F001 - Street View panorama rendering (StreetViewRenderer not implemented)\", \"F002 - Keyboard input (WASD/arrow keys) (InputManager not implemented)\", \"F003 - Route computation via Directions API + Places Autocomplete (RouteManager not implemented)\", \"F004 - Game loop, state machine, vehicle physics, polyline interpolation (GameEngine not implemented)\", \"F005 - Speedometer and compass HUD (HUD class not implemented; only CSS styling exists)\", \"F006 - Welcome screen with example routes (UIScreens not implemented)\", \"F007 - Coverage gap detection and fallback (not implemented)\", \"F008 - Route completion celebration screen (not implemented)\", \"F009 - Control hint overlay with SVG icons (icons missing, HUD class missing)\", \"F010 - API key entry and localStorage persistence (SettingsManager not implemented)\", \"F011 - MiniMap inset with position marker (MiniMap not implemented)\", \"F012 - Speed limit presets applied in physics (SettingsManager + GameEngine missing)\", \"F013 - Network monitoring and pause/resume (NetworkMonitor not implemented)\", \"F014 - Panorama request rate limiting with heading interpolation (not implemented)\", \"F015 - Save-to-favorites for completed routes (not implemented)\", \"F019 - Distance tracker display (HUD class not implemented)\"]",
+      "skipped": false
+    }
+  ],
+  "overall_pass": false,
+  "trd_alignment_score": 0.55,
+  "feature_coverage": {
+    "must_have_implemented": 0,
+    "must_have_total": 15,
+    "missing": [
+      "F001 - Street View panorama rendering (StreetViewRenderer not implemented)",
+      "F002 - Keyboard input (WASD/arrow keys) (InputManager not implemented)",
+      "F003 - Route computation via Directions API + Places Autocomplete (RouteManager not implemented)",
+      "F004 - Game loop, state machine, vehicle physics, polyline interpolation (GameEngine not implemented)",
+      "F005 - Speedometer and compass HUD (HUD class not implemented; only CSS styling exists)",
+      "F006 - Welcome screen with example routes (UIScreens not implemented)",
+      "F007 - Coverage gap detection and fallback (not implemented)",
+      "F008 - Route completion celebration screen (not implemented)",
+      "F009 - Control hint overlay with SVG icons (icons missing, HUD class missing)",
+      "F010 - API key entry and localStorage persistence (SettingsManager not implemented)",
+      "F011 - MiniMap inset with position marker (MiniMap not implemented)",
+      "F012 - Speed limit presets applied in physics (SettingsManager + GameEngine missing)",
+      "F013 - Network monitoring and pause/resume (NetworkMonitor not implemented)",
+      "F014 - Panorama request rate limiting with heading interpolation (not implemented)",
+      "F015 - Save-to-favorites for completed routes (not implemented)",
+      "F019 - Distance tracker display (HUD class not implemented)"
+    ]
+  },
+  "security_findings": [],
+  "recommendations": [
+    "Resolve the task-005 circuit breaker failure — it blocked all component implementation and cascaded skip_dependents, leaving the project with only scaffolding (package.json, index.html, styles.css, constants.js, main.js stub)",
+    "Diagnose why task-005 failed repeatedly (3 consecutive failures tripped the circuit breaker) before re-attempting — likely the same_error threshold, so the underlying blocker must be fixed rather than retried",
+    "Once unblocked, implement the 9 component classes in the order: SettingsManager → InputManager → RouteManager → StreetViewRenderer → HUD → MiniMap → NetworkMonitor → GameEngine → UIScreens, since later components depend on earlier ones",
+    "Add the SVG control-hint icons under /assets/icons/ (F009 requires them for pre-readers)",
+    "Per red-team feedback, verify current Google Maps Street View pricing before implementation — the cost model ($200 free credit covering 2 req/s sustained) appears outdated and may invalidate the rate-limiting strategy",
+    "Add unit tests for pure-logic functions (polyline interpolation, rate limiter, state transitions, heading wraparound) even though TRD defers automated testing — committee skeptic flagged these as highest-risk code paths",
+    "Document Google Cloud API key HTTP referrer restrictions as a mandatory setup step in README, not just a security consideration (family-computer threat model)",
+    "Fix the Python test suite — 183 tests collected with multiple integration failures in the pipeline itself, which is orthogonal to the generated code but indicates the harness is unhealthy",
+    "Re-run the QA pass after component implementation completes; current alignment score reflects scaffolding-only state, not a true architectural review"
+  ]
+}

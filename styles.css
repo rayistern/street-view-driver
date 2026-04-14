@@ -1,0 +1,561 @@
+/* ============================================================
+   Street View Driving Simulator — Base Stylesheet
+   Conventions: BEM-lite kebab-case, CSS custom properties for theme
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   Custom Properties (Theme)
+   ---------------------------------------------------------- */
+:root {
+  --color-primary: #f4a020;
+  --color-primary-dark: #d4880e;
+  --color-secondary: #4a90d9;
+  --color-secondary-dark: #2f72b5;
+  --color-bg: #1a1a2e;
+  --color-surface: #16213e;
+  --color-surface-elevated: #0f3460;
+  --color-text: #f0f0f0;
+  --color-text-muted: #a0a8b8;
+  --color-danger: #e74c3c;
+  --color-success: #2ecc71;
+  --color-hud-bg: rgba(0, 0, 0, 0.55);
+  --color-overlay: rgba(0, 0, 0, 0.75);
+
+  --font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+  --font-size-base: clamp(1rem, 1.5vw, 1.25rem);
+  --font-size-large: clamp(1.25rem, 2vw, 1.75rem);
+  --font-size-xl: clamp(1.75rem, 3vw, 2.5rem);
+  --font-size-hud: clamp(1.1rem, 1.8vw, 1.5rem);
+
+  --radius: 0.5rem;
+  --radius-lg: 1rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 2rem;
+
+  --transition: 200ms ease;
+}
+
+/* ----------------------------------------------------------
+   Reset / Base
+   ---------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ----------------------------------------------------------
+   Screen System — only one screen visible at a time
+   ---------------------------------------------------------- */
+
+/* All screens: fill viewport, hidden by default */
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  overflow: auto;
+}
+
+/* Show via JS: element.classList.add('screen--active')
+   OR by removing the `hidden` attribute (both are supported) */
+.screen--active,
+.screen:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Driving screen is a special case — no centering, raw layout */
+.screen--driving {
+  display: none;
+}
+.screen--driving.screen--active,
+.screen--driving:not([hidden]) {
+  display: block;
+}
+
+/* ----------------------------------------------------------
+   Inner Content Container
+   ---------------------------------------------------------- */
+.screen__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: min(90%, 480px);
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.screen__title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 0.02em;
+}
+
+.screen__car-illustration {
+  width: clamp(80px, 15vw, 160px);
+  height: auto;
+}
+
+/* ----------------------------------------------------------
+   Welcome Screen background
+   ---------------------------------------------------------- */
+.screen--welcome {
+  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface-elevated) 100%);
+}
+
+/* ----------------------------------------------------------
+   Form Groups
+   ---------------------------------------------------------- */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: 100%;
+  text-align: left;
+}
+
+.form-group--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.form-group__label {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.form-group__input,
+.form-group__select {
+  width: 100%;
+  padding: 0.6em 0.8em;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--color-surface-elevated);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color var(--transition);
+  appearance: none;
+}
+
+.form-group__input:focus,
+.form-group__select:focus {
+  border-color: var(--color-primary);
+}
+
+.form-group__checkbox {
+  width: 1.4em;
+  height: 1.4em;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------
+   Buttons
+   ---------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65em 1.6em;
+  font-family: var(--font-family);
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  user-select: none;
+  width: 100%;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: #1a1a2e;
+  box-shadow: 0 4px 12px rgba(244, 160, 32, 0.35);
+}
+
+.btn--primary:hover {
+  background: var(--color-primary-dark);
+  box-shadow: 0 6px 16px rgba(244, 160, 32, 0.5);
+}
+
+.btn--secondary {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.btn--secondary:hover {
+  background: var(--color-secondary-dark);
+}
+
+/* ----------------------------------------------------------
+   Loading Screen
+   ---------------------------------------------------------- */
+.screen--loading {
+  background: var(--color-overlay);
+}
+
+.loading-spinner {
+  width: clamp(48px, 8vw, 80px);
+  height: clamp(48px, 8vw, 80px);
+  border: 6px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-screen__message {
+  font-size: var(--font-size-large);
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-sm);
+}
+
+/* ----------------------------------------------------------
+   Driving Screen — Street View fills viewport
+   ---------------------------------------------------------- */
+.street-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ----------------------------------------------------------
+   HUD — overlaid on Street View, pointer-events off by default
+   so Street View controls remain fully interactive
+   ---------------------------------------------------------- */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Individual HUD elements that need clicks re-enable pointer-events */
+.hud__speedometer {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-hud-bg);
+  border-radius: var(--radius-lg);
+  padding: 0.4em 0.8em;
+  min-width: 5em;
+  backdrop-filter: blur(4px);
+}
+
+.hud__speedometer-value {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1;
+}
+
+.hud__speedometer-unit {
+  font-size: var(--font-size-hud);
+  color: var(--color-text-muted);
+}
+
+.hud__compass {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-hud-bg);
+  border-radius: var(--radius-lg);
+  padding: 0.4em 1em;
+  backdrop-filter: blur(4px);
+  gap: 0.2em;
+}
+
+.hud__compass-needle {
+  display: block;
+  width: 0.5em;
+  height: 1.4em;
+  background: linear-gradient(to bottom, var(--color-danger) 50%, var(--color-text-muted) 50%);
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  margin: 0 auto;
+}
+
+.hud__compass-label {
+  font-size: var(--font-size-hud);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.hud__distance {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  right: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-hud-bg);
+  border-radius: var(--radius-lg);
+  padding: 0.4em 0.8em;
+  min-width: 5em;
+  backdrop-filter: blur(4px);
+}
+
+.hud__distance-value {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  color: var(--color-secondary);
+  line-height: 1;
+}
+
+.hud__distance-unit {
+  font-size: var(--font-size-hud);
+  color: var(--color-text-muted);
+}
+
+.hud__control-hints {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-sm);
+  background: var(--color-hud-bg);
+  border-radius: var(--radius);
+  padding: 0.4em 0.8em;
+  backdrop-filter: blur(4px);
+}
+
+.hud__hint-icon {
+  width: clamp(28px, 3.5vw, 48px);
+  height: clamp(28px, 3.5vw, 48px);
+  opacity: 0.85;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6));
+}
+
+/* Coverage gap overlay — centered in viewport */
+.hud__coverage-gap-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--color-overlay);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud__coverage-gap-message {
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* Panorama loading indicator — top-center */
+.hud__loading-indicator {
+  position: absolute;
+  top: var(--spacing-lg);
+  right: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: var(--color-hud-bg);
+  border-radius: var(--radius);
+  padding: 0.4em 0.8em;
+  backdrop-filter: blur(4px);
+}
+
+.hud__loading-spinner {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.hud__loading-label {
+  font-size: var(--font-size-hud);
+  color: var(--color-text-muted);
+}
+
+/* ----------------------------------------------------------
+   Mini Map
+   ---------------------------------------------------------- */
+.mini-map {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: var(--spacing-lg);
+  width: clamp(140px, 18vw, 240px);
+  height: clamp(140px, 18vw, 240px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  z-index: 11;
+  pointer-events: auto;
+}
+
+/* ----------------------------------------------------------
+   Completion Screen
+   ---------------------------------------------------------- */
+.screen--completion {
+  background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-surface-elevated) 100%);
+}
+
+.completion-stats {
+  font-size: var(--font-size-large);
+  color: var(--color-text-muted);
+  line-height: 1.8;
+}
+
+/* ----------------------------------------------------------
+   Settings Screen
+   ---------------------------------------------------------- */
+.screen--settings {
+  background: var(--color-overlay);
+}
+
+.settings-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.settings-form__actions {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+}
+
+.settings-form__actions .btn {
+  flex: 1;
+}
+
+/* ----------------------------------------------------------
+   Error Screen
+   ---------------------------------------------------------- */
+.screen--error {
+  background: var(--color-overlay);
+}
+
+.error-screen__message {
+  font-size: var(--font-size-base);
+  color: var(--color-danger);
+  text-align: center;
+  max-width: 36ch;
+}
+
+/* ----------------------------------------------------------
+   Route Complete Celebration Animation
+   ---------------------------------------------------------- */
+@keyframes celebrate-pop {
+  0%   { transform: scale(0.7); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  80%  { transform: scale(0.97); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes celebrate-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+@keyframes confetti-fall {
+  0%   { transform: translateY(-10%) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* Applied by JS when completion screen becomes active */
+.screen--completion.screen--active .screen__inner,
+.screen--completion:not([hidden]) .screen__inner {
+  animation: celebrate-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.screen--completion.screen--active .screen__title,
+.screen--completion:not([hidden]) .screen__title {
+  background: linear-gradient(
+    90deg,
+    var(--color-primary) 0%,
+    var(--color-success) 33%,
+    var(--color-secondary) 66%,
+    var(--color-primary) 100%
+  );
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: celebrate-shimmer 2s ease infinite;
+}
+
+/* Confetti pieces — injected as ::before/::after on .completion-stats by JS,
+   or added as <span class="confetti-piece"> elements */
+.confetti-piece {
+  position: fixed;
+  top: -2%;
+  width: clamp(8px, 1vw, 14px);
+  height: clamp(8px, 1vw, 14px);
+  border-radius: 2px;
+  animation: confetti-fall linear forwards;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* ----------------------------------------------------------
+   Spin Keyframe (shared)
+   ---------------------------------------------------------- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ----------------------------------------------------------
+   Responsive Floor: 1024×768
+   Nothing breaks below, but layout assumes ≥1024px wide.
+   ---------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .hud__control-hints {
+    display: none; /* hide hints on smaller viewports to avoid clutter */
+  }
+
+  .mini-map {
+    width: clamp(100px, 20vw, 160px);
+    height: clamp(100px, 20vw, 160px);
+  }
+}

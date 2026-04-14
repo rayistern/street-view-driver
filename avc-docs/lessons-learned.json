@@ -1,0 +1,111 @@
+{
+  "lessons": [
+    {
+      "lesson": "A cascade_on_failure of skip_dependents on an asset-generation task can halt an entire implementation when the dependency graph is not carefully scoped. Leaf/asset tasks should not block core logic tasks.",
+      "category": "process",
+      "observation": "task-005 (SVG control hint icons) failed 3 consecutive times, tripping the same_error circuit breaker and cascading skip_dependents, which halted implementation of all 9 component classes even though task-005 was a leaf task whose only downstream consumer was HUD icon rendering.",
+      "recommendation": "Review task dependency graphs before execution so that non-critical asset tasks (icons, cosmetic CSS) cascade as 'skip_dependents' only to direct visual consumers, not via transitive dependencies that include core engine components. Consider a 'cosmetic' cascade that never blocks logic tasks.",
+      "confidence": 0.9,
+      "scope": "global",
+      "phase": "task_execution"
+    },
+    {
+      "lesson": "Retries without error diagnostics are wasted compute. When the first failure has no error message, the system should capture more detail before retrying rather than repeating the same action.",
+      "category": "process",
+      "observation": "task-005 failed 3 times with error=null, meaning the circuit breaker tripped without diagnostic information being captured or surfaced. The retry loop did not investigate root cause before retrying identical attempts.",
+      "recommendation": "Require execution adapter to capture stdout/stderr and exit context on every failure. On second failure with identical fingerprint, switch strategy (different prompt, different model, or escalate) instead of retrying a third time.",
+      "confidence": 0.95,
+      "scope": "global",
+      "phase": "task_execution"
+    },
+    {
+      "lesson": "QA and post-mortem phases run regardless of execution completeness, producing reports on scaffolding-only output. This wastes cycles and produces misleading alignment scores.",
+      "category": "process",
+      "observation": "Only 4 of 19 tasks completed (21%) before execution halted, yet the pipeline continued through QA and lessons-learned rather than halting or replanning when the completion ratio fell below a viable threshold.",
+      "recommendation": "Add a pipeline gate after task execution: if completed_tasks / total_tasks < threshold (e.g., 0.5), route to replan/escalation node rather than QA. Alternatively, tag QA output with completion ratio prominently.",
+      "confidence": 0.85,
+      "scope": "global",
+      "phase": "qa"
+    },
+    {
+      "lesson": "Coding agent needs explicit idempotency handling: when a task's deliverable already exists, recognize this up front rather than failing silently.",
+      "category": "technical",
+      "observation": "task-003 initially failed with error=null, then succeeded on retry by noting that index.html 'already existed and fully satisfied the task' — suggesting the coding agent's first attempt may have been confused by pre-existing state.",
+      "recommendation": "Add a pre-task check step in the coding phase: inspect workspace for existing artifacts matching acceptance criteria before invoking the agent. Include this state in the agent's initial context.",
+      "confidence": 0.7,
+      "scope": "global",
+      "phase": "task_execution"
+    },
+    {
+      "lesson": "QA node is confusing pipeline self-tests with project-under-development tests. Alignment scoring is meaningful but unit_tests/lint checks against the harness tree are category errors.",
+      "category": "technical",
+      "observation": "QA ran lint and unit tests against the Python pipeline harness (src/adapters/coding/claude_code.py, 183 tests), not against the generated JavaScript project. The harness's own lint failures and test collection issues were reported as QA failures for the user's project.",
+      "recommendation": "QA node should scope lint/test execution to the generated output directory (e.g., /output or task working_directory), not the AVC source tree. Harness health checks belong in a separate CI pipeline.",
+      "confidence": 0.95,
+      "scope": "global",
+      "phase": "qa"
+    },
+    {
+      "lesson": "Language-agnostic QA requires detecting the project's language stack from the TRD and invoking the matching linter/test runner.",
+      "category": "architecture",
+      "observation": "The generated project is a client-side JavaScript SPA, but the AVC pipeline applied Python-centric QA (pytest, ruff). There is no language detection or language-appropriate QA toolchain selection.",
+      "recommendation": "Add a language detection step in QA that reads TRD technology_stack.language and selects appropriate tools (eslint + vitest/jest for JS, ruff + pytest for Python, etc.). Skip checks gracefully when toolchain is unavailable.",
+      "confidence": 0.9,
+      "scope": "global",
+      "phase": "qa"
+    },
+    {
+      "lesson": "Tasks without real prerequisites (task-018 only depends on task-001) should be parallelizable and prioritized independently, especially when they address identified risks.",
+      "category": "requirement",
+      "observation": "The BRD/PRD/TRD correctly identified cost risk (Google Maps pricing staleness flagged by red-team as task-018) and made it a dedicated task, but the task was never executed because it sat behind the task-005 blockage via sequential ordering, not true dependency.",
+      "recommendation": "Task scheduler should execute independent tasks in parallel or by risk-priority rather than strict sequential ID order. Red-team-flagged tasks should get priority scheduling.",
+      "confidence": 0.8,
+      "scope": "global",
+      "phase": "task_execution"
+    },
+    {
+      "lesson": "Coding agent output formatting is inconsistent — files_changed is documented as a list of paths but receives prose-annotated entries. This breaks downstream parsing.",
+      "category": "tool",
+      "observation": "Execution results list files_changed entries that look like documentation fragments (e.g., 'package.json` — `vite@^5.0.0` as devDependency') rather than actual file paths, mixing markdown-style annotations into a structured field.",
+      "recommendation": "Strictly validate execution_results schema: files_changed must be bare paths. Extract descriptions into a separate 'notes' field. Add JSON schema validation at the adapter boundary.",
+      "confidence": 0.85,
+      "scope": "global",
+      "phase": "task_execution"
+    },
+    {
+      "lesson": "Failed-retry cost accounting appears incomplete (task-005 shows $0.00 despite 3+ invocations). Without accurate failure cost tracking, circuit breaker cost thresholds cannot protect the budget.",
+      "category": "process",
+      "observation": "Total cost was $2.95 for completing only 4 of 19 tasks, with task-005 consuming multiple retry cycles producing zero output (all listed at $0.00 cost, which is itself suspicious — the cost tracking may not include failed attempts).",
+      "recommendation": "Instrument the coding adapter to record cost on every invocation including failures. Surface cost-per-failure in the escalation decision.",
+      "confidence": 0.7,
+      "scope": "global",
+      "phase": "task_execution"
+    },
+    {
+      "lesson": "QA should align its verification approach with the TRD's stated testing strategy. A manual-testing project cannot fail automated feature coverage in the same way as a TDD project.",
+      "category": "technical",
+      "observation": "TRD explicitly scoped 'no automated test suite, manual testing only' but QA's feature_coverage check lists 16 missing must-haves as if they were verifiable automatically. The QA criteria do not respect the TRD's testing convention.",
+      "recommendation": "QA node reads TRD.conventions.testing and adjusts check strategy: for manual-only projects, verify feature coverage by code presence (class exists, exported symbols) rather than test execution. Produce a manual test checklist instead of a pass/fail.",
+      "confidence": 0.8,
+      "scope": "global",
+      "phase": "qa"
+    },
+    {
+      "lesson": "Buffer layer (intake through TRD) is producing high-quality specs; the failure mode is consistently in the execution phase.",
+      "category": "requirement",
+      "observation": "The intent 'cheap man's driving simulator' was well-decomposed by buffer layer into a coherent TRD with clear scope, appropriate tech choices (vanilla JS + Vite, no framework), and honest non-goals. The planning phase worked correctly; execution was the bottleneck.",
+      "recommendation": "Invest in execution reliability (error diagnostics, retry strategy, idempotency, language-aware tooling) rather than further refining the planning phase. Buffer layer is not the bottleneck.",
+      "confidence": 0.85,
+      "scope": "global",
+      "phase": "task_execution"
+    }
+  ],
+  "revised_spec_diff": "TRD: (1) Remove task-005 (SVG icons) from the critical path — make it optional/cosmetic, with HUD able to render Unicode or text fallbacks so icon absence cannot block core driving functionality. (2) Split task-017 (main.js bootstrap) into two tasks: a minimal bootstrap that works with whichever components exist, and full cross-component wiring once all components are present, so partial execution still yields a runnable (if degraded) demo. (3) Add explicit 'execution order' hint reflecting risk priority: task-018 (cost verification) should run first given red-team concern. PRD: clarify that icons are a nice-to-have with text fallback acceptable for MVP. BRD: no changes needed — scope was correctly set.",
+  "metrics": {
+    "total_tasks": 19,
+    "completed_tasks": 4,
+    "failed_tasks": 1,
+    "total_cost": 2.95,
+    "total_duration_ms": null
+  }
+}

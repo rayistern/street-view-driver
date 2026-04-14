@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "Scaffold",
+      "description": "Create project",
+      "complexity_score": 3,
+      "depends_on": [],
+      "acceptance_criteria": [
+        "dirs exist"
+      ],
+      "cascade_on_failure": "escalate"
+    },
+    {
+      "id": "task-002",
+      "title": "Add model",
+      "description": "Create data model",
+      "complexity_score": 5,
+      "depends_on": [
+        "task-001"
+      ],
+      "acceptance_criteria": [
+        "model file exists"
+      ],
+      "cascade_on_failure": "retry"
+    }
+  ],
+  "epic_id": null
+}

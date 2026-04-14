@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="script-src 'self' https://maps.googleapis.com; object-src 'none';"
+  />
+  <title>Street View Driving Simulator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       SCREENS — only one visible at a time via CSS display toggling
+       ============================================================ -->
+
+  <!-- Welcome screen: route selection, API key entry, start button -->
+  <div id="welcome-screen" class="screen screen--welcome">
+    <div class="screen__inner">
+      <h1 class="screen__title">Street View Driver</h1>
+      <img class="screen__car-illustration" src="/assets/car.svg" alt="Car illustration" />
+
+      <div class="form-group">
+        <label class="form-group__label" for="api-key-input">Google Maps API Key</label>
+        <input
+          id="api-key-input"
+          class="form-group__input"
+          type="password"
+          autocomplete="off"
+          placeholder="Paste your API key here"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-group__label" for="route-select">Choose a Route</label>
+        <select id="route-select" class="form-group__select"></select>
+      </div>
+
+      <button id="start-button" class="btn btn--primary">Start Driving</button>
+
+      <button id="settings-button" class="btn btn--secondary">Settings</button>
+    </div>
+  </div>
+
+  <!-- Loading screen: shown while route is being fetched / panorama is loading -->
+  <div id="loading-screen" class="screen screen--loading" hidden>
+    <div class="screen__inner">
+      <div class="loading-spinner" aria-label="Loading…"></div>
+      <p class="loading-screen__message">Loading route…</p>
+    </div>
+  </div>
+
+  <!-- Driving screen: Street View + HUD + mini-map -->
+  <div id="driving-screen" class="screen screen--driving" hidden>
+
+    <!-- Street View panorama fills this container -->
+    <div id="street-view" class="street-view"></div>
+
+    <!-- HUD — overlaid on top of Street View -->
+    <div class="hud" aria-label="Heads-up display">
+
+      <div id="speed-indicator" class="hud__speedometer" aria-live="polite" aria-atomic="true">
+        <span class="hud__speedometer-value">0</span>
+        <span class="hud__speedometer-unit">km/h</span>
+      </div>
+
+      <div id="compass-indicator" class="hud__compass" aria-live="polite" aria-atomic="true">
+        <span class="hud__compass-needle" aria-hidden="true"></span>
+        <span class="hud__compass-label">N</span>
+      </div>
+
+      <div id="distance-indicator" class="hud__distance" aria-live="polite" aria-atomic="true">
+        <span class="hud__distance-value">0.0</span>
+        <span class="hud__distance-unit">km</span>
+      </div>
+
+      <div id="control-hints" class="hud__control-hints" aria-label="Control hints">
+        <img class="hud__hint-icon" src="/assets/icons/arrow-up.svg"    alt="Accelerate" />
+        <img class="hud__hint-icon" src="/assets/icons/arrow-down.svg"  alt="Brake" />
+        <img class="hud__hint-icon" src="/assets/icons/arrow-left.svg"  alt="Steer left" />
+        <img class="hud__hint-icon" src="/assets/icons/arrow-right.svg" alt="Steer right" />
+      </div>
+
+      <!-- Shown when Street View coverage is unavailable at current position -->
+      <div id="coverage-gap-overlay" class="hud__coverage-gap-overlay" hidden>
+        <p class="hud__coverage-gap-message">No Street View here — keep going!</p>
+      </div>
+
+      <!-- Shown while a new panorama is being fetched -->
+      <div id="loading-indicator" class="hud__loading-indicator" hidden aria-live="polite">
+        <span class="hud__loading-spinner" aria-hidden="true"></span>
+        <span class="hud__loading-label">Loading…</span>
+      </div>
+
+    </div><!-- /.hud -->
+
+    <!-- Mini-map inset -->
+    <div id="mini-map" class="mini-map" aria-label="Mini map"></div>
+
+  </div><!-- /#driving-screen -->
+
+  <!-- Route complete screen -->
+  <div id="completion-screen" class="screen screen--completion" hidden>
+    <div class="screen__inner">
+      <h2 class="screen__title">Route Complete!</h2>
+      <div id="completion-stats" class="completion-stats"></div>
+      <button id="play-again-button" class="btn btn--primary">Drive Again</button>
+    </div>
+  </div>
+
+  <!-- Settings screen -->
+  <div id="settings-screen" class="screen screen--settings" hidden>
+    <div class="screen__inner">
+      <h2 class="screen__title">Settings</h2>
+
+      <form id="settings-form" class="settings-form" novalidate>
+
+        <div class="form-group">
+          <label class="form-group__label" for="speed-preset-select">Speed Preset</label>
+          <select id="speed-preset-select" class="form-group__select" name="speedPreset">
+            <option value="slow">Slow (~30 km/h)</option>
+            <option value="normal" selected>Normal (~50 km/h)</option>
+            <option value="fast">Fast (~100 km/h)</option>
+          </select>
+        </div>
+
+        <div class="form-group form-group--checkbox">
+          <input
+            id="show-mini-map-checkbox"
+            class="form-group__checkbox"
+            type="checkbox"
+            name="showMiniMap"
+            checked
+          />
+          <label class="form-group__label" for="show-mini-map-checkbox">Show Mini Map</label>
+        </div>
+
+        <div class="settings-form__actions">
+          <button id="save-settings-button" class="btn btn--primary" type="submit">Save</button>
+          <button id="close-settings-button" class="btn btn--secondary" type="button">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Error screen -->
+  <div id="error-screen" class="screen screen--error" hidden>
+    <div class="screen__inner">
+      <h2 class="screen__title">Something went wrong</h2>
+      <p id="error-message" class="error-screen__message"></p>
+      <button id="retry-button" class="btn btn--primary">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Application entry point — Google Maps API is loaded dynamically by SettingsManager
+       after the user provides an API key, so no loader script tag is placed here. -->
+  <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

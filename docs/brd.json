@@ -1,0 +1,123 @@
+{
+  "request_overview": {
+    "title": "Task Manager",
+    "request_type": "new_feature",
+    "core_requirement": "Track tasks for teams",
+    "business_justification": "Improve productivity",
+    "scope_of_impact": "Engineering team",
+    "user_count": "50",
+    "volume_frequency": "Daily",
+    "urgency": "medium",
+    "primary_department": "Engineering",
+    "system_area_affected": "Productivity tools"
+  },
+  "unfilled_fields": [],
+  "problem_definition": {
+    "problem_description": "No centralized task tracking",
+    "current_handling_method": "Spreadsheets",
+    "previous_attempts": "None",
+    "success_definition": "All tasks tracked in one place",
+    "success_metrics": [
+      {
+        "metric": "Task completion rate",
+        "target": "90%",
+        "source": "App analytics"
+      }
+    ],
+    "solution_type": "tech"
+  },
+  "impact_and_vision": {
+    "impact_on_work": "Streamlined workflows",
+    "cross_functional_stakeholders": [
+      "Engineering",
+      "Product"
+    ],
+    "strategic_priority": "High",
+    "long_term_vision_fit": "Aligns with productivity initiative",
+    "training_communication_requirements": "Onboarding guide"
+  },
+  "additional_details": {
+    "timeline": "4 weeks",
+    "timeline_justification": "Standard sprint cycle",
+    "deadline_flexibility": "Some flexibility",
+    "related_dependencies": []
+  },
+  "analysis": {
+    "monitoring": {
+      "non_technical_steps": "Weekly usage review",
+      "escalation_paths": "Product manager"
+    },
+    "reusability": {
+      "existing_solutions": "Jira, Asana exist but are overkill",
+      "reusable_components": [
+        "Auth module"
+      ]
+    },
+    "architecture": {
+      "related_systems": [
+        "Slack"
+      ],
+      "user_types": [
+        "Developer",
+        "Manager"
+      ],
+      "user_scale": "50-100"
+    },
+    "concerns": {
+      "privacy": "Low risk",
+      "security": "Standard auth",
+      "data_handling": "Internal only",
+      "pii": false
+    },
+    "ux": {
+      "edge_cases": [
+        "Empty project"
+      ],
+      "error_handling": "Toast notifications",
+      "empty_states": "Welcome wizard"
+    },
+    "success_metrics_analysis": {
+      "objective": "Centralized tracking",
+      "cost_of_not_doing": "Continued inefficiency",
+      "kpis": [
+        "Task completion rate",
+        "Adoption rate"
+      ]
+    },
+    "alignment": {
+      "org_goals": "Productivity improvement",
+      "dept_goals": "Reduce overhead"
+    },
+    "effort_impact": {
+      "effort_level": "medium",
+      "impact_level": "high"
+    },
+    "build_vs_buy": {
+      "recommendation": "build",
+      "rationale": "Custom needs"
+    },
+    "gtm": {
+      "target_audience": "Engineering teams",
+      "future_audiences": [
+        "All departments"
+      ],
+      "rollout_method": "Phased internal rollout"
+    }
+  },
+  "application_type": "web_app",
+  "application_type_defaults_loaded": {
+    "suggested_stack": "React + FastAPI",
+    "architectural_patterns": [
+      "REST API",
+      "SPA"
+    ],
+    "quality_gates": [
+      "Unit tests",
+      "E2E tests"
+    ],
+    "deployment_path": "Docker + AWS"
+  },
+  "assumptions_inherited": [
+    "Team uses modern browsers"
+  ]
+}

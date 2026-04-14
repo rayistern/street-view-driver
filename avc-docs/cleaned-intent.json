@@ -1,0 +1,24 @@
+{
+  "project_type": "unknown",
+  "assumptions_made": [],
+  "original_intent": "Build something?",
+  "cleaned_intent": "Build something",
+  "project_type_confidence": 0.3,
+  "requirements_smells": [
+    {
+      "smell_type": "ambiguity",
+      "description": "Vague intent",
+      "severity": "high"
+    }
+  ],
+  "clarification_questions": [
+    "What kind of application?"
+  ],
+  "scope_signals": {
+    "estimated_complexity": "unknown",
+    "estimated_duration": "unknown",
+    "key_unknowns": [
+      "everything"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "subagent_responses": [
+    {
+      "persona": "optimist",
+      "assessment": "Great opportunity with strong market fit.",
+      "key_points": [
+        "Strong market demand",
+        "Clear value proposition"
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "assessment": "Several risks need addressing before proceeding.",
+      "key_points": [
+        "Unvalidated assumptions",
+        "Market competition"
+      ]
+    },
+    {
+      "persona": "procedural",
+      "assessment": "Missing requirements around error handling and testing.",
+      "key_points": [
+        "No acceptance criteria",
+        "Unstated dependencies"
+      ]
+    }
+  ],
+  "moderator_synthesis": {
+    "recommendation": "proceed_with_changes",
+    "overall_assessment": "Committee sees potential but flags key risks.",
+    "agreements": [
+      "Core requirement is clear"
+    ],
+    "genuine_disagreements": [
+      "Market readiness assessment differs"
+    ],
+    "semantic_overlaps": [],
+    "false_convergence_flag": false,
+    "false_convergence_details": ""
+  },
+  "red_team": {
+    "challenges": [
+      {
+        "challenge": "Market demand is assumed but not validated",
+        "severity": "medium",
+        "evidence": "No user research cited"
+      }
+    ],
+    "recommendation": "proceed",
+    "recommendation_rationale": "Challenges are addressable without fundamental rethink."
+  },
+  "curated_context": "## Project: Task App\nType: new_feature\nCore requirement: Track tasks for teams\n\n## Problem\nNo centralized task tracking\n\nSuccess metrics: Adoption: 80%\n\n## Key Assumptions\n- Users want web-based tool\n\n## Build vs Buy\nRecommendation: build — Custom needs\n\n## Top Research Findings\n- What tools exist?: Many competitors"
+}

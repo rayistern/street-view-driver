@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "question": "What web frameworks are best?",
+      "formal": [
+        {
+          "finding": "Test finding",
+          "source": "https://example.com",
+          "confidence": 0.8,
+          "contradictions": []
+        }
+      ],
+      "practitioner": [
+        {
+          "finding": "Test finding",
+          "source": "https://example.com",
+          "confidence": 0.8,
+          "contradictions": []
+        }
+      ],
+      "comparison": {
+        "agreements": [
+          {
+            "topic": "web frameworks",
+            "finding": "React is popular",
+            "confidence": 0.9
+          }
+        ],
+        "factual_disagreements": [],
+        "interpretation_tensions": [],
+        "coverage_gaps": [],
+        "overall_confidence": 0.85,
+        "key_insight": "Strong consensus on approach"
+      },
+      "confidence": 0.8
+    }
+  ],
+  "total_cost": 0.02,
+  "question_count": 1
+}

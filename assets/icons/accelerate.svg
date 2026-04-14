@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor">
+  <!-- Double chevrons pointing right — "go faster", distinct from a single directional arrow -->
+  <path d="M10 12 L22 24 L10 36 L14 36 L26 24 L14 12 Z"/>
+  <path d="M24 12 L36 24 L24 36 L28 36 L40 24 L28 12 Z"/>
+</svg>
